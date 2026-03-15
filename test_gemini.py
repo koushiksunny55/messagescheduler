@@ -11,9 +11,3 @@ print(response.text)
 
 
 
-# from google import genai
-
-# client = genai.Client(api_key="AIzaSyDdxsgmp2InONx7orUeKmOid1lqP5vpUdE")
-
-# for model in client.models.list():
-#     print(model.name)
