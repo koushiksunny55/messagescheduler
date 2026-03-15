@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="card-title h4 mb-3">Schedule a New Message</h2>
+                    <form method="post" action="{% url 'dashboard' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="recipient_name" class="form-label">Recipient's Name</label>
+                            <input type="text" class="form-control" id="recipient_name" name="recipient_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telegram_chat_id" class="form-label">Recipient's Telegram Chat ID</label>
+                            <input type="text" class="form-control" id="telegram_chat_id" name="telegram_chat_id" required>
+                            <div class="form-text">Ask recipient to find their ID from @userinfobot on Telegram.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="occasion" class="form-label">Occasion</label>
+                            <select class="form-select" id="occasion" name="occasion">
+                                {% for value, display in occasion_choices %}
+                                    <option value="{{ value }}">{{ display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="custom_message" class="form-label">Custom Message (Optional)</label>
+                            <textarea class="form-control" id="custom_message" name="custom_message" rows="3" placeholder="Leave blank for an AI-generated message"></textarea>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6"><label for="schedule_date" class="form-label">Date</label><input type="date" class="form-control" id="schedule_date" name="schedule_date" required></div>
+                            <div class="col-6"><label for="schedule_time" class="form-label">Time</label><input type="time" class="form-control" id="schedule_time" name="schedule_time" required></div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="is_recurring" name="is_recurring">
+                            <label class="form-check-label" for="is_recurring">Send this message every year</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Schedule Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="card-title h4 mb-3">Your Scheduled Messages</h2>
+                    <div class="list-group">
+                        {% for msg in messages %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong class="d-block">{{ msg.recipient_name }}</strong>
+                                    <small class="text-muted">{{ msg.get_occasion_display }} - {{ msg.schedule_datetime|date:"F j, Y, P" }}</small>
+                                </div>
+                                {% if msg.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                                {% elif msg.status == 'Sent' %}<span class="badge bg-success">Sent</span>
+                                {% else %}<span class="badge bg-danger">Failed</span>{% endif %}
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-center p-3">You have no messages scheduled.</li>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
